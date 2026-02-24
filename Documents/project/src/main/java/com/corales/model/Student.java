@@ -1,4 +1,4 @@
-package com.jeroy.model;
+package com.corales.model;
 
 import java.util.Scanner;
 
