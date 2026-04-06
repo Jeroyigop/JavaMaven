@@ -1,21 +1,30 @@
 package com.corales.model;
 
 
-public class Rock extends GameMove {
+public class Paper extends GameMove {
 
-    public Rock() {
-        super("Rock");
+    @Override
+    public String getName() {
+        return "Paper";
     }
 
     @Override
     public int compare(GameMove other) {
-        if (other instanceof Rock) {
-            return 0; // Tie
-        } else if (other instanceof Paper) {
-            return -1; // Paper beats Rock
-        } else if (other instanceof Scissors) {
-            return 1; // Rock beats Scissors
-        }
+        return other.compareWithPaper(this);
+    }
+
+    @Override
+    protected int compareWithRock(Rock rock) {
+        return 1;
+    }
+
+    @Override
+    protected int compareWithPaper(Paper paper) {
         return 0;
+    }
+
+    @Override
+    protected int compareWithScissor(Scissor scissor) {
+        return -1;
     }
 }

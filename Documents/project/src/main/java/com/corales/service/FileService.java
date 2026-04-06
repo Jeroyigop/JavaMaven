@@ -1,25 +1,27 @@
 package com.corales.service;
 
-
-import java.io.FileWriter;
-import com.google.gson.Gson;
 import com.corales.model.Player;
-import com.corales.model.GameResult;
 
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.IOException;
 
 public class FileService {
 
-    public static void saveResult(Player p1, Player p2, String winner) throws Exception {
-        Gson gson = new Gson();
+    private static final String RESULT_FILE = "results.txt";
 
-        GameResult result = new GameResult(
-            p1.name, p2.name,
-            p1.score, p2.score,
-            winner
-        );
+    public void saveResult(Player p1, Player p2, String winner) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(RESULT_FILE, true))) {
 
-        try (FileWriter fw = new FileWriter("results.json", true)) {
-            fw.write(gson.toJson(result) + "\n");
+            String line = p1.getUsername() + " (" + p1.getScore() + ") vs "
+                        + p2.getUsername() + " (" + p2.getScore() + ") -> Winner: "
+                        + winner;
+
+            writer.write(line);
+            writer.newLine();
+
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 }

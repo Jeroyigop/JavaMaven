@@ -1,69 +1,49 @@
-package com.corales;
+package com.corales.service;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
-import java.net.Socket;
+import com.corales.model.Player;
 
-import com.corales.model.Message;
-import com.google.gson.Gson;
+import java.util.Scanner;
 
 public class RPSClient {
-    public static void main(String[] args) throws Exception {
-        Socket socket = new Socket("localhost", 5000);
 
-        BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-        PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
-        BufferedReader userInput = new BufferedReader(new InputStreamReader(System.in));
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        AuthService authService = new AuthService();
 
-        Gson gson = new Gson();
+        System.out.println("1. Register");
+        System.out.println("2. Login");
+        System.out.print("Choose: ");
+        int choice = scanner.nextInt();
+        scanner.nextLine();
 
+        if (choice == 1) {
+            System.out.print("Username: ");
+            String username = scanner.nextLine();
 
-        System.out.print("Enter your name: ");
-        out.println(userInput.readLine());
+            System.out.print("Password: ");
+            String password = scanner.nextLine();
 
-        String json;
-        while ((json = in.readLine()) != null) {
-            Message msg = gson.fromJson(json, Message.class);
+            if (authService.register(username, password)) {
+                System.out.println("Registered successfully!");
+            } else {
+                System.out.println("Username already exists.");
+            }
 
-            switch (msg.type) {
+        } else if (choice == 2) {
+            System.out.print("Username: ");
+            String username = scanner.nextLine();
 
-                case "ROUND":
-                    System.out.println("\n" + msg.text);
-                    System.out.println("[0] Rock  [1] Paper  [2] Scissors");
+            System.out.print("Password: ");
+            String password = scanner.nextLine();
 
-                    int choice;
-                    while (true) {
-                        try {
-                            System.out.print("Enter choice: ");
-                            choice = Integer.parseInt(userInput.readLine());
-                            if (choice >= 0 && choice <= 2) break;
-                        } catch (Exception e) {}
-                        System.out.println("Invalid input!");
-                    }
+            Player player = authService.login(username, password);
 
-                    Message send = new Message("MOVE");
-                    send.move = choice;
-                    out.println(gson.toJson(send));
-                    break;
-
-                case "RESULT":
-                    System.out.println("Result: " + msg.text);
-                    break;
-
-                case "FINAL":
-                    System.out.println("Final Score: " + msg.score1 + " - " + msg.score2);
-                    break;
-
-                case "END":
-                    System.out.println(msg.text);
-                    break;
-
-                default:
-                    System.out.println(msg.text);
+            if (player != null) {
+                System.out.println("Login successful! Welcome " + player.getUsername());
+              
+            } else {
+                System.out.println("Invalid credentials.");
             }
         }
-
-        socket.close();
     }
 }

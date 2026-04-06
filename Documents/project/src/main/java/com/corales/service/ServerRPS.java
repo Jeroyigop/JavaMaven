@@ -1,4 +1,4 @@
-package com.corales;
+package com.corales.service;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -8,6 +8,7 @@ import java.net.Socket;
 
 import com.corales.model.Message;
 import com.corales.model.Player;
+import com.corales.service.AuthService;
 import com.corales.service.FileService;
 import com.corales.service.GameService;
 import com.google.gson.Gson;
@@ -32,10 +33,16 @@ public class ServerRPS {
         PrintWriter out2 = new PrintWriter(p2Socket.getOutputStream(), true);
 
         Gson gson = new Gson();
+        AuthService authService = new AuthService();
+        FileService fileService = new FileService();
 
-        Player p1 = new Player(in1.readLine());
-        Player p2 = new Player(in2.readLine());
 
+        Player p1 = authenticatePlayer(in1, out1, gson, authService);
+        Player p2 = authenticatePlayer(in2, out2, gson, authService);
+
+        System.out.println(p1.getUsername() + " vs " + p2.getUsername());
+
+   
         for (int round = 1; round <= 5; round++) {
 
             Message roundMsg = new Message("ROUND");
@@ -53,11 +60,11 @@ public class ServerRPS {
             Message r2 = new Message("RESULT");
 
             if (result == 1) {
-                p1.score++;
+                p1.setScore(p1.getScore() + 1);
                 r1.text = "WIN";
                 r2.text = "LOSE";
             } else if (result == 2) {
-                p2.score++;
+                p2.setScore(p2.getScore() + 1);
                 r1.text = "LOSE";
                 r2.text = "WIN";
             } else {
@@ -69,20 +76,22 @@ public class ServerRPS {
             out2.println(gson.toJson(r2));
         }
 
+
         Message f1 = new Message("FINAL");
-        f1.score1 = p1.score;
-        f1.score2 = p2.score;
+        f1.score1 = p1.getScore();
+        f1.score2 = p2.getScore();
 
         Message f2 = new Message("FINAL");
-        f2.score1 = p2.score;
-        f2.score2 = p1.score;
+        f2.score1 = p2.getScore();
+        f2.score2 = p1.getScore();
 
         out1.println(gson.toJson(f1));
         out2.println(gson.toJson(f2));
 
+
         String winner;
-        if (p1.score > p2.score) winner = p1.name;
-        else if (p2.score > p1.score) winner = p2.name;
+        if (p1.getScore() > p2.getScore()) winner = p1.getUsername();
+        else if (p2.getScore() > p1.getScore()) winner = p2.getUsername();
         else winner = "DRAW";
 
         Message endMsg = new Message("END");
@@ -91,10 +100,34 @@ public class ServerRPS {
         out1.println(gson.toJson(endMsg));
         out2.println(gson.toJson(endMsg));
 
-        FileService.saveResult(p1, p2, winner);
+  
+        fileService.saveResult(p1, p2, winner);
 
         p1Socket.close();
         p2Socket.close();
         serverSocket.close();
+    }
+
+  
+    private static Player authenticatePlayer(BufferedReader in, PrintWriter out, Gson gson, AuthService authService) throws Exception {
+
+        while (true) {
+            Message loginMsg = gson.fromJson(in.readLine(), Message.class);
+
+            if (loginMsg.type.equals("LOGIN")) {
+                Player player = authService.login(loginMsg.username, loginMsg.password);
+
+                Message response = new Message("LOGIN_RESULT");
+
+                if (player != null) {
+                    response.text = "SUCCESS";
+                    out.println(gson.toJson(response));
+                    return player;
+                } else {
+                    response.text = "FAIL";
+                    out.println(gson.toJson(response));
+                }
+            }
+        }
     }
 }
