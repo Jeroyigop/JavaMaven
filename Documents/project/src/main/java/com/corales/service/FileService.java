@@ -3,7 +3,9 @@ package com.corales.service;
 
 import java.io.FileWriter;
 import com.google.gson.Gson;
-import model.*;
+import com.corales.model.Player;
+import com.corales.model.GameResult;
+
 
 public class FileService {
 
@@ -16,8 +18,8 @@ public class FileService {
             winner
         );
 
-        FileWriter fw = new FileWriter("results.json", true);
-        fw.write(gson.toJson(result) + "\n");
-        fw.close();
+        try (FileWriter fw = new FileWriter("results.json", true)) {
+            fw.write(gson.toJson(result) + "\n");
+        }
     }
 }

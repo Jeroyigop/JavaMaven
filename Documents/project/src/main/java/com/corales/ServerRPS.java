@@ -5,8 +5,8 @@ import java.net.*;
 
 import com.google.gson.Gson;
 
-import model.*;
-import service.*;
+import com.corales.model.*;
+import com.corales.service.*;
 
 public class ServerRPS {
 

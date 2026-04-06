@@ -3,7 +3,7 @@ package com.corales;
 import java.io.*;
 import java.net.*;
 import com.google.gson.Gson;
-import corales.model.Message;
+import com.corales.model.Message;
 
 public class RPSClient {
     public static void main(String[] args) throws Exception {
