@@ -1,12 +1,16 @@
 package com.corales;
 
-import java.io.*;
-import java.net.*;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
+import java.net.ServerSocket;
+import java.net.Socket;
 
+import com.corales.model.Message;
+import com.corales.model.Player;
+import com.corales.service.FileService;
+import com.corales.service.GameService;
 import com.google.gson.Gson;
-
-import com.corales.model.*;
-import com.corales.service.*;
 
 public class ServerRPS {
 

@@ -1,9 +1,12 @@
 package com.corales;
 
-import java.io.*;
-import java.net.*;
-import com.google.gson.Gson;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
+import java.net.Socket;
+
 import com.corales.model.Message;
+import com.google.gson.Gson;
 
 public class RPSClient {
     public static void main(String[] args) throws Exception {
@@ -15,7 +18,7 @@ public class RPSClient {
 
         Gson gson = new Gson();
 
-        // Enter player name
+
         System.out.print("Enter your name: ");
         out.println(userInput.readLine());
 
