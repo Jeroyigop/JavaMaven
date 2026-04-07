@@ -96,7 +96,13 @@ public class RPSClient {
                             """);
                     System.out.println();
                     System.out.print("Enter move: ");
-                    int move = scanner.nextInt();
+                    int move;
+                    do {
+                        move = scanner.nextInt();
+                        if (move < 0 || move > 2) {
+                            System.out.print("Invalid choice. Please choose again (0, 1, 2): ");
+                        }
+                    } while (move < 0 || move > 2);
                     Message moveMsg = new Message("[MOVE]");
                     moveMsg.move = move;
                     out.println(gson.toJson(moveMsg));
