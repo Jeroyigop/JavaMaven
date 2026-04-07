@@ -4,8 +4,7 @@ public class Message {
 
     public String type;
     public String text;
-    public String move;
-
+    public int move;
 
     public String username;
     public String password;

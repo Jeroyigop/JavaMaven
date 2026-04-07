@@ -8,9 +8,6 @@ import java.net.Socket;
 
 import com.corales.model.Message;
 import com.corales.model.Player;
-import com.corales.service.AuthService;
-import com.corales.service.FileService;
-import com.corales.service.GameService;
 import com.google.gson.Gson;
 
 public class ServerRPS {
@@ -42,8 +39,8 @@ public class ServerRPS {
 
         System.out.println(p1.getUsername() + " vs " + p2.getUsername());
 
-   
-        for (int round = 1; round <= 5; round++) {
+
+        for (int round = 1; round <= 10; round++) {
 
             Message roundMsg = new Message("ROUND");
             roundMsg.text = "ROUND " + round;
@@ -61,10 +58,12 @@ public class ServerRPS {
 
             if (result == 1) {
                 p1.setScore(p1.getScore() + 1);
+                p2.setLosses(p2.getLosses() + 1);
                 r1.text = "WIN";
                 r2.text = "LOSE";
             } else if (result == 2) {
                 p2.setScore(p2.getScore() + 1);
+                p1.setLosses(p1.getLosses() + 1);
                 r1.text = "LOSE";
                 r2.text = "WIN";
             } else {
@@ -74,6 +73,14 @@ public class ServerRPS {
 
             out1.println(gson.toJson(r1));
             out2.println(gson.toJson(r2));
+
+            System.out.println();
+            Message lb = new Message("LEADERBOARD");
+            lb.text = p1.getUsername() + ": " + p1.getScore() + " wins, " + p1.getLosses() + " losses\n" +
+            p2.getUsername() + ": " + p2.getScore() + " wins, " + p2.getLosses() + " losses";
+            out1.println(gson.toJson(lb));
+            out2.println(gson.toJson(lb));
+            System.out.println();
         }
 
 
@@ -100,7 +107,6 @@ public class ServerRPS {
         out1.println(gson.toJson(endMsg));
         out2.println(gson.toJson(endMsg));
 
-  
         fileService.saveResult(p1, p2, winner);
 
         p1Socket.close();
@@ -108,7 +114,6 @@ public class ServerRPS {
         serverSocket.close();
     }
 
-  
     private static Player authenticatePlayer(BufferedReader in, PrintWriter out, Gson gson, AuthService authService) throws Exception {
 
         while (true) {
